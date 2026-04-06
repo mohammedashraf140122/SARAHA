@@ -1,0 +1,586 @@
+{
+  "info": {
+    "_postman_id": "saraha-api-collection",
+    "name": "Saraha API",
+    "description": "ضبط المتغيرات `rootUrl` و`baseUrl` على نفس منفذ السيرفر (مثلاً 5001 أو 5002). بعد Login / Verify Email / Login Verify 2FA يُحفظ التوكن تلقائياً عند نجاح الرد. Get Me يحدّث `userId`، List Inbox يحدّث `messageId`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "rootUrl", "value": "http://localhost:5001" },
+    { "key": "baseUrl", "value": "http://localhost:5001/api" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "userNamePublic", "value": "demo_user" },
+    { "key": "messageId", "value": "" },
+    { "key": "userId", "value": "" },
+    { "key": "receiverUserId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health (root)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{rootUrl}}/health"
+          }
+        },
+        {
+          "name": "Health (/api)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userName\": \"demo_user\",\n  \"email\": \"user@example.com\",\n  \"password\": \"password123\",\n  \"confirmPassword\": \"password123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Verify Email (OTP)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "try {",
+                  "  const j = pm.response.json();",
+                  "  const d = j.data;",
+                  "  if (d && d.accessToken) {",
+                  "    pm.collectionVariables.set('accessToken', d.accessToken);",
+                  "    if (d.refreshToken) pm.collectionVariables.set('refreshToken', d.refreshToken);",
+                  "  }",
+                  "} catch (e) {}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"otp\": \"123456\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/verify-email"
+          }
+        },
+        {
+          "name": "Verify Email Link (GET)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "try {",
+                  "  const j = pm.response.json();",
+                  "  const d = j.data;",
+                  "  if (d && d.accessToken) {",
+                  "    pm.collectionVariables.set('accessToken', d.accessToken);",
+                  "    if (d.refreshToken) pm.collectionVariables.set('refreshToken', d.refreshToken);",
+                  "  }",
+                  "} catch (e) {}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "افتح الرابط من الإيميل أو عيّن email و token من الرابط.",
+            "url": "{{baseUrl}}/auth/verify-email-link?email=user@example.com&token=PASTE_FROM_EMAIL"
+          }
+        },
+        {
+          "name": "Resend Verification",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/resend-verification"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "try {",
+                  "  const j = pm.response.json();",
+                  "  const d = j.data;",
+                  "  if (d && d.accessToken) {",
+                  "    pm.collectionVariables.set('accessToken', d.accessToken);",
+                  "    if (d.refreshToken) pm.collectionVariables.set('refreshToken', d.refreshToken);",
+                  "  }",
+                  "} catch (e) {}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login Verify 2FA",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "try {",
+                  "  const j = pm.response.json();",
+                  "  const d = j.data;",
+                  "  if (d && d.accessToken) {",
+                  "    pm.collectionVariables.set('accessToken', d.accessToken);",
+                  "    if (d.refreshToken) pm.collectionVariables.set('refreshToken', d.refreshToken);",
+                  "  }",
+                  "} catch (e) {}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"otp\": \"123456\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login/verify-2fa"
+          }
+        },
+        {
+          "name": "Google OAuth (start — open in browser)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "يفتح المتصفح لمسار Google. يتطلب ضبط GOOGLE_CLIENT_* في السيرفر.",
+            "url": "{{baseUrl}}/auth/google"
+          }
+        },
+        {
+          "name": "Google OAuth Callback (after redirect)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "try {",
+                  "  const j = pm.response.json();",
+                  "  const d = j.data;",
+                  "  if (d && d.accessToken) {",
+                  "    pm.collectionVariables.set('accessToken', d.accessToken);",
+                  "    if (d.refreshToken) pm.collectionVariables.set('refreshToken', d.refreshToken);",
+                  "  }",
+                  "} catch (e) {}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "يُستدعى تلقائياً من Google بعد تسجيل الدخول. للتجربة اليدوية انسخ الـ URL الكامل من المتصفح بعد إعادة التوجيه.",
+            "url": "{{baseUrl}}/auth/google/callback?code=PASTE_CODE&scope=openid%20email%20profile"
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "try {",
+                  "  const j = pm.response.json();",
+                  "  const at = j.data && j.data.accessToken;",
+                  "  if (at) pm.collectionVariables.set('accessToken', at);",
+                  "} catch (e) {}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/refresh-token"
+          }
+        },
+        {
+          "name": "Revoke Refresh (this device)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/revoke-refresh"
+          }
+        },
+        {
+          "name": "Logout All Devices",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}" }]
+            },
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/auth/logout-all"
+          }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/forgot-password"
+          }
+        },
+        {
+          "name": "Reset Password Info (GET — HTML)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "صفحة HTML توضح كيفية إرسال POST reset-password. استخدم email و token من رابط الإيميل.",
+            "url": "{{baseUrl}}/auth/reset-password?email=user@example.com&token=PASTE_FROM_EMAIL"
+          }
+        },
+        {
+          "name": "Reset Password (POST)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"token\": \"PASTE_FULL_TOKEN_FROM_EMAIL\",\n  \"newPassword\": \"newpassword123\",\n  \"confirmPassword\": \"newpassword123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/reset-password"
+          }
+        },
+        {
+          "name": "Update Password",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}" }]
+            },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"password123\",\n  \"newPassword\": \"newpassword123\",\n  \"confirmPassword\": \"newpassword123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/password"
+          }
+        },
+        {
+          "name": "2FA Request Enable",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}" }]
+            },
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/auth/2fa/request-enable"
+          }
+        },
+        {
+          "name": "2FA Confirm Enable",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"otp\": \"123456\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/2fa/confirm-enable"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public",
+      "item": [
+        {
+          "name": "Get Profile by userName",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/users/profile/{{userNamePublic}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users (Bearer)",
+      "item": [
+        {
+          "name": "Get Me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "try {",
+                  "  const j = pm.response.json();",
+                  "  const u = j.data && j.data.user;",
+                  "  if (u && u.id) pm.collectionVariables.set('userId', String(u.id));",
+                  "} catch (e) {}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/users/me"
+          }
+        },
+        {
+          "name": "Patch Me",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}" }]
+            },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Demo\",\n  \"bio\": \"Hello\"\n}"
+            },
+            "url": "{{baseUrl}}/users/me"
+          }
+        },
+        {
+          "name": "Delete Me",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "description": "يحذف الحساب نهائياً (204 بدون body).",
+            "url": "{{baseUrl}}/users/me"
+          }
+        },
+        {
+          "name": "Upload Profile Picture",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}" }]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "profileImage", "type": "file", "src": [] }]
+            },
+            "url": "{{baseUrl}}/users/me/profile-picture"
+          }
+        },
+        {
+          "name": "Delete Profile Picture",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/users/me/profile-picture"
+          }
+        },
+        {
+          "name": "Upload Cover Pictures (2 files)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}" }]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "covers", "type": "file", "src": [] },
+                { "key": "covers", "type": "file", "src": [] }
+              ]
+            },
+            "url": "{{baseUrl}}/users/me/cover-pictures"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Messages",
+      "item": [
+        {
+          "name": "Send Message (by userName)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"receiverUserName\": \"{{userNamePublic}}\",\n  \"content\": \"رسالة تجريبية\"\n}"
+            },
+            "url": "{{baseUrl}}/messages"
+          }
+        },
+        {
+          "name": "Send Message (by receiverId)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"receiverId\": \"{{receiverUserId}}\",\n  \"content\": \"رسالة بمعرّف المستخدم\"\n}"
+            },
+            "description": "استخدم `receiverUserId` (ObjectId 24 hex). لا ترسل receiverUserName مع receiverId.",
+            "url": "{{baseUrl}}/messages"
+          }
+        },
+        {
+          "name": "List Inbox",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "try {",
+                  "  const j = pm.response.json();",
+                  "  const msgs = j.data && j.data.messages;",
+                  "  if (msgs && msgs.length && msgs[0]._id) {",
+                  "    pm.collectionVariables.set('messageId', String(msgs[0]._id));",
+                  "  }",
+                  "} catch (e) {}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/messages"
+          }
+        },
+        {
+          "name": "Get Message by id",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/messages/{{messageId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Get User Visit Count",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}" }]
+            },
+            "method": "GET",
+            "header": [],
+            "description": "يتطلب دور admin. `userId` يُملأ من Get Me أو من قاعدة البيانات.",
+            "url": "{{baseUrl}}/admin/users/{{userId}}/visit-count"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Demo (RSA)",
+      "item": [
+        {
+          "name": "Asymmetric Public Key",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/demo/asymmetric/public-key"
+          }
+        },
+        {
+          "name": "Asymmetric Decrypt",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ciphertextBase64\": \"BASE64_RSA_OAEP_CIPHERTEXT\"\n}"
+            },
+            "url": "{{baseUrl}}/demo/asymmetric/decrypt"
+          }
+        }
+      ]
+    }
+  ]
+}
